@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import FileTree from './components/FileTree';
 import Tabs from './components/Tabs';
 import CodeEditor from './components/CodeEditor';
+import Terminal from './components/Terminal';
 import {
   listWorkspaces, createWorkspace, loadWorkspace, saveWorkspace,
 } from './lib/fs';
@@ -15,10 +16,13 @@ export default function App() {
   const [activePath, setActivePath] = useState(null);
   const saveTimer = useRef(null);
   const started = useRef(false);
+  const wsRef = useRef(null);            // NEW: always holds the latest workspace
+
+  useEffect(() => { wsRef.current = ws; }, [ws]);
 
   // ----- load on start -----
   useEffect(() => {
-    if (started.current) return; // stops double-run in dev mode
+    if (started.current) return;
     started.current = true;
     (async () => {
       let list = await listWorkspaces();
@@ -30,7 +34,16 @@ export default function App() {
     })();
   }, []);
 
+  // NEW: if the terminal deletes a file, close its tab
+  useEffect(() => {
+    if (!ws) return;
+    const exists = (p) => ws.files[p] !== undefined;
+    setOpenFiles((f) => (f.some((p) => !exists(p)) ? f.filter(exists) : f));
+    setActivePath((a) => (a && !exists(a) ? null : a));
+  }, [ws]);
+
   function showWorkspace(w) {
+    wsRef.current = w;
     setWs(w);
     const first = Object.keys(w.files)[0] ?? null;
     setOpenFiles(first ? [first] : []);
@@ -39,10 +52,15 @@ export default function App() {
 
   // ----- save (debounced: waits 500ms after the last change) -----
   function update(next) {
+    wsRef.current = next;
     setWs(next);
     clearTimeout(saveTimer.current);
     saveTimer.current = setTimeout(() => saveWorkspace(next), 500);
   }
+
+  // NEW: functions the terminal uses to read and change files
+  const getFiles = () => wsRef.current?.files ?? {};
+  const setFilesFromShell = (files) => update({ ...wsRef.current, files });
 
   // ----- file actions -----
   function openFile(path) {
@@ -79,7 +97,7 @@ export default function App() {
   // ----- workspace actions -----
   async function switchWorkspace(id) {
     clearTimeout(saveTimer.current);
-    await saveWorkspace(ws); // save current one first
+    await saveWorkspace(ws);
     showWorkspace(await loadWorkspace(id));
   }
 
@@ -129,6 +147,8 @@ export default function App() {
             onChange={changeContent}
           />
         </div>
+        {/* NEW: key={ws.id} gives each workspace its own fresh terminal */}
+        <Terminal key={ws.id} getFiles={getFiles} setFiles={setFilesFromShell} />
       </main>
     </div>
   );
