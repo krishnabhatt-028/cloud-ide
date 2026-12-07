@@ -3,8 +3,9 @@ import { Terminal as XTerm } from '@xterm/xterm';
 import { FitAddon } from '@xterm/addon-fit';
 import '@xterm/xterm/css/xterm.css';
 import { createShell } from '../lib/shell';
+import { runJS, runPython } from '../lib/runner';
 
-export default function Terminal({ getFiles, setFiles }) {
+export default function Terminal({ getFiles, setFiles, registerApi }) {
   const boxRef = useRef(null);
 
   useEffect(() => {
@@ -23,29 +24,46 @@ export default function Terminal({ getFiles, setFiles }) {
       getFiles,
       setFiles,
       print: (s) => term.write(s),
+      runners: {
+        node: ({ files, entry }, io, setAbort) => runJS(files, entry, io, setAbort),
+        python: ({ files, entry }, io, setAbort) => runPython(files, entry, io, setAbort),
+      },
     });
 
-    let buf = '';                      // what the user is typing right now
-    let hi = shell.history.length;     // position while pressing Up/Down
-    let busy = false;                  // true while a command is running
+    let buf = '';
+    let hi = shell.history.length;
+    let busy = false;
 
     const replaceLine = (text) => {
-      term.write('\b \b'.repeat(buf.length)); // erase what is on screen
+      term.write('\b \b'.repeat(buf.length));
       buf = text;
       term.write(text);
     };
+
+    // lets the ▶ Run button run a command as if the user typed it
+    registerApi?.({
+      runLine: async (line) => {
+        if (busy) return;
+        if (buf) { term.write('\b \b'.repeat(buf.length)); buf = ''; }
+        term.write(line + '\r\n');
+        busy = true;
+        await shell.execute(line);
+        busy = false;
+        hi = shell.history.length;
+        term.write(shell.getPrompt());
+      },
+    });
 
     term.write('\x1b[36mWelcome to Cloud IDE shell.\x1b[0m Type "help" to see commands.\r\n');
     term.write(shell.getPrompt());
 
     const sub = term.onData(async (data) => {
-      // Ctrl+C
-      if (data === '\x03') {
+      if (data === '\x03') {                       // Ctrl+C
         if (busy) shell.interrupt();
         else { term.write('^C\r\n'); buf = ''; term.write(shell.getPrompt()); }
         return;
       }
-      if (busy) return; // ignore typing while a command runs
+      if (busy) return;
 
       if (data === '\r') {                         // Enter
         term.write('\r\n');
@@ -65,7 +83,7 @@ export default function Terminal({ getFiles, setFiles }) {
         else { hi = shell.history.length; replaceLine(''); }
       } else if (data === '\x0c') {                // Ctrl+L
         term.write('\x1b[2J\x1b[3J\x1b[H' + shell.getPrompt() + buf);
-      } else if (data.charCodeAt(0) >= 32 && data[0] !== '\x1b') { // normal text / paste
+      } else if (data.charCodeAt(0) >= 32 && data[0] !== '\x1b') {
         const clean = data.replace(/[\r\n]+/g, ' ');
         buf += clean;
         term.write(clean);
@@ -80,7 +98,7 @@ export default function Terminal({ getFiles, setFiles }) {
       sub.dispose();
       term.dispose();
     };
-  }, []); // run once
+  }, []);
 
   return (
     <div className="terminal-box">

@@ -48,7 +48,7 @@ export function createShell({ getFiles, setFiles, print, runners = {} }) {
       out: (s) => print(fix(s)),
       err: (s) => print(C.red + fix(s) + C.reset),
     };
-    await runner(getFiles()[p], io, (fn) => { abort = fn; });
+        await runner({ files: getFiles(), entry: p }, io, (fn) => { abort = fn; });
     abort = null;
   }
 
