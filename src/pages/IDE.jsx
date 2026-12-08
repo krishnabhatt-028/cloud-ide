@@ -130,12 +130,13 @@ export default function IDE({ workspaceId }) {
         <FileTree files={ws.files} activePath={activePath} onOpen={openFile} />
       </aside>
 
-      <main className="main">
+      <main className="ide-main">
         <Tabs openFiles={openFiles} activePath={activePath} onSelect={setActivePath} onClose={closeFile} />
         <div className="editor-box">
           <CodeEditor
             path={activePath}
             value={activePath ? ws.files[activePath] : ''}
+            files={ws.files}
             onChange={changeContent}
           />
         </div>
