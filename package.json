@@ -17,7 +17,9 @@
     "lucide-react": "^1.88.0",
     "react": "^19.3.1",
     "react-arborist": "^5.0.0",
-    "react-dom": "^19.3.1"
+    "react-dom": "^19.3.1",
+    "y-webrtc": "^10.3.0",
+    "yjs": "^13.6.33"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",

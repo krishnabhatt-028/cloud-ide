@@ -23,3 +23,10 @@
 .ce-main { flex: 1; min-height: 0; }
 .ide-status { height: 22px; flex: none; display: flex; align-items: center; gap: 16px; padding: 0 12px; background: #007acc; color: #fff; font-size: 12px; }
 .ide-status .ide-sp { flex: 1; }
+.grow { flex: 1; }
+.peers { display: flex; gap: 4px; }
+.peer { width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center; font-size: 12px; font-weight: 700; color: #111; }
+.live { color: #4ade80; font-size: 13px; }
+.share-bar { display: flex; align-items: center; gap: 8px; padding: 6px 12px; background: #2a2d2e; border-bottom: 1px solid #333; font-size: 13px; flex: none; }
+.share-bar input { flex: 1; min-width: 0; background: #1e1e1e; color: #ddd; border: 1px solid #555; border-radius: 4px; padding: 4px 8px; }
+.share-bar small { color: #888; }
