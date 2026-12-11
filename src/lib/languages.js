@@ -89,7 +89,7 @@ function parseDefs(source, topLevelOnly = false) {
 
 // ---------- 1. JavaScript / TypeScript engine settings ----------
 function configureTS(monaco) {
-  const ts = monaco.languages.typescript;
+  const ts = monaco.typescript ?? monaco.languages.typescript;
   const options = {
     target: ts.ScriptTarget.ESNext,
     module: ts.ModuleKind.ESNext,
