@@ -67,6 +67,7 @@ export function createShell({ getFiles, setFiles, print, runners = {} }) {
       out('  node <file>     run JavaScript');
       out('  python <file>   run Python');
       out('  history, clear, date, whoami');
+      out('  bench           measure run speed');
     },
 
     pwd() { out('/' + cwd); },
@@ -161,7 +162,37 @@ export function createShell({ getFiles, setFiles, print, runners = {} }) {
       }
       setFiles(files);
     },
+      async bench() {
+      if (!runners.node || !runners.python) return err('bench: runners are not available');
+      const tiny = { 'bench.js': "console.log('hi')\n", 'bench.py': "print('hi')\n" };
+      const silent = { out() {}, err() {} };
+      const noAbort = () => {};
+      const time = async (fn) => { const t = performance.now(); await fn(); return performance.now() - t; };
+      const stats = (a) => {
+        const s = [...a].sort((x, y) => x - y);
+        const at = (p) => s[Math.min(s.length - 1, Math.floor(s.length * p))];
+        return `p50 ${at(0.5).toFixed(0)} ms | p95 ${at(0.95).toFixed(0)} ms | max ${s[s.length - 1].toFixed(0)} ms`;
+      };
 
+      out('JavaScript, 20 runs (worker start + run + cleanup)...');
+      const js = [];
+      for (let i = 0; i < 20; i++) {
+        js.push(await time(() => runners.node({ files: tiny, entry: 'bench.js' }, silent, noAbort)));
+      }
+      out('  ' + stats(js));
+
+      out('Python: first run (includes loading the runtime if it is cold)...');
+      const first = await time(() => runners.python({ files: tiny, entry: 'bench.py' }, silent, noAbort));
+      out(`  first run: ${first.toFixed(0)} ms`);
+
+      out('Python, 10 warm runs...');
+      const py = [];
+      for (let i = 0; i < 10; i++) {
+        py.push(await time(() => runners.python({ files: tiny, entry: 'bench.py' }, silent, noAbort)));
+      }
+      out('  ' + stats(py));
+      out(C.gray + 'Copy these numbers into docs/benchmarks.md' + C.reset);
+    },
     node(args) { return runScript('node', args); },
     python(args) { return runScript('python', args); },
   };

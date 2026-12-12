@@ -17,11 +17,28 @@ const logger = (type) => (...args) => send(type, args.map(show).join(' ') + '\n'
 console.log = console.info = console.debug = logger('out');
 console.warn = console.error = logger('err');
 
-// basic network block (a guard, not a real security wall, see Part 6)
+// ---- remove dangerous APIs BEFORE any user code runs ----
 const NO_NET = 'Network access is disabled in the sandbox';
-self.fetch = () => Promise.reject(new Error(NO_NET));
-self.XMLHttpRequest = function () { throw new Error(NO_NET); };
-self.WebSocket = function () { throw new Error(NO_NET); };
+
+function lockDown(name, stub) {
+  // also remove it from the prototype chain, so Object.getPrototypeOf(self).fetch can't bring it back
+  for (let o = Object.getPrototypeOf(self); o; o = Object.getPrototypeOf(o)) {
+    try { delete o[name]; } catch { /* ignore */ }
+  }
+  try { delete self[name]; } catch { /* ignore */ }
+  Object.defineProperty(self, name, { value: stub, writable: false, configurable: false });
+}
+
+const noNet = function () { throw new Error(NO_NET); };
+lockDown('fetch', () => Promise.reject(new Error(NO_NET)));
+lockDown('XMLHttpRequest', noNet);
+lockDown('WebSocket', noNet);
+lockDown('EventSource', noNet);
+// no child workers (a new worker would get all the APIs back)
+lockDown('Worker', function () { throw new Error('Workers are disabled in the sandbox'); });
+lockDown('SharedWorker', function () { throw new Error('Workers are disabled in the sandbox'); });
+// this site's storage and other browser tabs
+for (const name of ['indexedDB', 'caches', 'BroadcastChannel']) lockDown(name, undefined);
 
 // ---- know when the program is really finished (no timers left) ----
 const _setTimeout = self.setTimeout.bind(self);

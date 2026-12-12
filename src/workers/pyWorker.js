@@ -12,6 +12,14 @@ let pyodide;
     });
     pyodide.setStdout({ batched: (s) => send('out', s + '\n') });
     pyodide.setStderr({ batched: (s) => send('err', s + '\n') });
+        // Python can reach these through the "js" module, so remove them
+    for (const name of ['indexedDB', 'caches', 'BroadcastChannel', 'Worker', 'SharedWorker']) {
+      for (let o = Object.getPrototypeOf(self); o; o = Object.getPrototypeOf(o)) {
+        try { delete o[name]; } catch { /* ignore */ }
+      }
+      try { delete self[name]; } catch { /* ignore */ }
+      Object.defineProperty(self, name, { value: undefined, writable: false, configurable: false });
+    }
     postMessage({ type: 'ready' });
   } catch (e) {
     send('initError', String(e));
