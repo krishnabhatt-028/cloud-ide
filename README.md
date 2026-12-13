@@ -2,7 +2,7 @@
 
 [![Live demo](https://img.shields.io/badge/live%20demo-cloud--ide--liard.vercel.app-2563eb)](https://cloud-ide-liard.vercel.app)
 
-**Live demo: https://cloud-ide-liard.vercel.app**
+**Live demo: https://cloude-ide-liard.vercel.app**
 
 ![CodeSphere dashboard and editor](docs/screenshot.png)
 
