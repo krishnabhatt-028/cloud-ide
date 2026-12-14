@@ -65,16 +65,6 @@ React, Vite, Monaco Editor, xterm.js, Pyodide, Yjs, y-webrtc, idb-keyval, lucide
 
 Pair programming is peer-to-peer. The host's tab must stay open, and connecting two different devices needs a reachable WebRTC signaling server (two tabs in the same browser work without one).
 
-## Benchmarks
-
-Measured with the `bench` terminal command. Fill in your own numbers.
-
-| Metric | p50 | p95 |
-|---|---|---|
-| JavaScript run (hello world) | | |
-| Python run, first run (cold) | | |
-| Python run, warm | | |
-
 ## Security
 
 Details, test cases and results are in [docs/security.md](docs/security.md).
