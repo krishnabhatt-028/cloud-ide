@@ -111,6 +111,59 @@ docs/           security.md, benchmarks, screenshots
 - A persistent sync server (y-websocket) for collaboration
 - Automated tests in CI
 
+README
+ · MD
+CodeSphere: Week 4 and Week 5 plan
+
+Status at the start of Week 4: the React frontend is complete (editor, file tree, terminal, sandboxed JavaScript and Python execution, language intelligence, dashboard, Firebase login, pair programming, offline PWA). Workspaces are stored in the browser (IndexedDB).
+
+Goal for Weeks 4 and 5: add a real backend (Express + Node.js + MongoDB Atlas) so workspaces are saved in the cloud, sync across devices, and are protected per user. After this the project is a MERN application.
+
+Scope
+In scope	Out of scope (stated openly)
+Express API with MongoDB Atlas	Server-side Docker code execution (needs a paid server)
+Server-side verification of the Firebase login token	Own password system (bcrypt + JWT)
+Cloud sync of workspaces, local-first	Real-time sync server for pair programming (y-websocket)
+Validation, limits, rate limiting, security headers	Billing or paid plans
+Deployment on Vercel, tests, documentation	
+Architecture after this plan
+Firebase ID token
+verify token
+React app
+Express API Vercel /api
+IndexedDB cache
+Google public keys
+MongoDB Atlas
+The browser keeps working offline from IndexedDB. Changes are pushed to the server when online.
+The server never trusts the browser: every request carries a Firebase token, and every query is filtered by the user's id.
+Data model
+
+Collection workspaces:
+
+Field	Type	Notes
+_id	string (uuid)	same id the frontend already uses
+ownerId	string	Firebase user id, indexed
+name	string	max 80 characters
+template	string	javascript, python, web, blank
+starred, deleted	boolean	
+files	[{ path, content }]	an array, because MongoDB field names should not contain dots
+createdAt, updatedAt	date	updatedAt decides sync conflicts
+
+Limits: 200 files per workspace, 500 KB per file, 2 MB per workspace (MongoDB's document limit is 16 MB, so this is safe).
+
+API
+
+All routes require Authorization: Bearer <Firebase ID token>.
+
+Method	Route	Purpose
+GET	/api/workspaces	list my workspaces (without file contents)
+GET	/api/workspaces/:id	one workspace with files
+POST	/api/workspaces	create
+PUT	/api/workspaces/:id	save files and name (with updatedAt check)
+PATCH	/api/workspaces/:id	star, trash, restore, rename
+DELETE	/api/workspaces/:id	delete permanently
+GET	/api/health	uptime check
+
 ## Author
 
 Krishna Bhatt ([@krishnabhatt-028](https://github.com/krishnabhatt-028))
