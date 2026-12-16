@@ -2,7 +2,8 @@ import { useEffect, useState } from 'react';
 import Dashboard from './pages/Dashboard';
 import IDE from './pages/IDE';
 
-export default function App() {
+
+export default function App(){
   const [hash, setHash] = useState(window.location.hash);
 
   useEffect(() => {
