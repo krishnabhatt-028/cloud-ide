@@ -58,7 +58,8 @@ export default function CodeEditor({ path, value, files, session, onChange }) {
   }, [session, ready, path, modelTick, hasShared]);
 
   // ----- clean up when the IDE page closes -----
-  useEffect(() => () => {
+ 
+   useEffect(() => () => {
     disposables.current.forEach((d) => d.dispose());
     Object.values(timers.current).forEach(clearTimeout);
     try {
