@@ -151,18 +151,8 @@ createdAt, updatedAt	date	updatedAt decides sync conflicts
 
 Limits: 200 files per workspace, 500 KB per file, 2 MB per workspace (MongoDB's document limit is 16 MB, so this is safe).
 
-API
 
-All routes require Authorization: Bearer <Firebase ID token>.
 
-Method	Route	Purpose
-GET	/api/workspaces	list my workspaces (without file contents)
-GET	/api/workspaces/:id	one workspace with files
-POST	/api/workspaces	create
-PUT	/api/workspaces/:id	save files and name (with updatedAt check)
-PATCH	/api/workspaces/:id	star, trash, restore, rename
-DELETE	/api/workspaces/:id	delete permanently
-GET	/api/health	uptime check
 
 ## Author
 
