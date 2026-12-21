@@ -16,6 +16,7 @@ function Node({ node, style, dragHandle }) {
   );
 }
 
+
 export default function FileTree({ files, activePath, onOpen }) {
   const data = useMemo(() => buildTree(files), [files]);
   const [height, setHeight] = useState(window.innerHeight - 140);
