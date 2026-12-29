@@ -260,4 +260,4 @@ export function setupLanguages(monaco) {
   configureTS(monaco);
   registerPython(monaco);
   registerJsSnippets(monaco);
-}
+} 
