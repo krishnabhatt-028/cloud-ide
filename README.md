@@ -4,8 +4,6 @@
 
 **Live demo: https://cloude-ide-liard.vercel.app**
 
-![CodeSphere dashboard and editor](docs/screenshot.png)
-
 CodeSphere is a browser-based IDE with a multi-file editor, a terminal, sandboxed JavaScript and Python execution, language intelligence, real-time pair programming and offline support. It has no backend: everything runs in the browser and the app is hosted as a static site on Vercel.
 
 ## Features
